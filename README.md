@@ -3,6 +3,8 @@
 [![CI](https://github.com/RidgetopAi/backstory/actions/workflows/ci.yml/badge.svg)](https://github.com/RidgetopAi/backstory/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/RidgetopAi/backstory/badge)](https://scorecard.dev/viewer/?uri=github.com/RidgetopAi/backstory)
 
+![Backstory: your AI coding agents start every session already knowing what was decided, done, and next](docs/backstory-banner.png)
+
 **An [Omarchy](https://omarchy.org) plugin that gives your AI coding agents memory: Claude Code, Codex, Hermes and Pi.**
 
 Start a new Claude Code, Codex, Hermes or Pi session and the agent already knows what happened
