@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -143,5 +144,47 @@ func TestDeleteUnknownIDFailsWithoutTouchingStore(t *testing.T) {
 	rec := mustGetRecord(t, dbPath, seedID)
 	if rec.TombstonedAt != nil {
 		t.Errorf("unrelated record %s was tombstoned by a delete of an unknown id", seedID)
+	}
+}
+
+// TestTerminalSafeEscapesWhatATerminalWouldActOn covers terminalSafe's
+// classes one by one: the first line of an agent-written record is shown
+// on the human's terminal by the delete confirmation, so none of these may
+// reach it raw.
+func TestTerminalSafeEscapesWhatATerminalWouldActOn(t *testing.T) {
+	cases := []struct {
+		name, in, want string
+	}{
+		{"plain text unchanged", "fix the flaky test — ünïcode ok", "fix the flaky test — ünïcode ok"},
+		{"CSI clear-line and carriage return", "\x1b[2K\rsafe", `\x1b[2K\rsafe`},
+		{"OSC title set with BEL", "\x1b]0;pwned\x07x", `\x1b]0;pwned\ax`},
+		{"C1 CSI and DEL", "a\u009b2Jb\x7f", `a\u009b2Jb\x7f`},
+		{"bidi override and zero-width space", "abc\u202edef\u200b", `abc\u202edef\u200b`},
+		{"line and paragraph separators", "a\u2028b\u2029c", `a\u2028b\u2029c`},
+		{"invalid UTF-8 byte", "a\xffb", `a\xffb`},
+		{"literal replacement character kept", "a\ufffdb", "a\ufffdb"},
+	}
+	for _, c := range cases {
+		if got := terminalSafe(c.in, -1); got != c.want {
+			t.Errorf("%s: terminalSafe(%q) = %q, want %q", c.name, c.in, got, c.want)
+		}
+	}
+
+	if got := terminalSafe("abcdef", 3); got != "abc…" {
+		t.Errorf("terminalSafe cut at 3 = %q, want %q", got, "abc…")
+	}
+	if got := terminalSafe("abc", 3); got != "abc" {
+		t.Errorf("terminalSafe of exactly 3 runes at limit 3 = %q, want it uncut", got)
+	}
+}
+
+// TestDeletePromptNamesTheRecordAndBoundsThePreview: the ID is on its own
+// line, only the first line of text is shown, and a long line is cut.
+func TestDeletePromptNamesTheRecordAndBoundsThePreview(t *testing.T) {
+	rec := store.Record{ID: "rec-123", Kind: store.KindNote, Text: strings.Repeat("x", 500) + "\nsecond line"}
+	got := deletePrompt(rec)
+	want := "record rec-123 (note)\n  " + strings.Repeat("x", deletePreviewRunes) + "…\ndelete? [y/N] "
+	if got != want {
+		t.Fatalf("deletePrompt = %q, want %q", got, want)
 	}
 }

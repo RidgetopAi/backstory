@@ -190,6 +190,34 @@ func TestEraseInsideAgentSession(t *testing.T) {
 		wantSessionEvents(t, f, 0)
 	})
 
+	t.Run("record text cannot drive the controlling terminal", func(t *testing.T) {
+		dataDir := t.TempDir()
+		dbPath := filepath.Join(dataDir, "backstory", "backstory.db")
+		hostile := "\x1b[2K\r\x1b]0;pwned\x07harmless-looking note\u202e" + strings.Repeat("z", 300)
+		id := seedDeletableRecord(t, dbPath, "proj-agent-delete", hostile)
+		env := testXDGEnv("XDG_DATA_HOME="+dataDir, "CLAUDECODE=1")
+
+		r := runErase(t, bin, env, bytes.NewReader(nil), "n\n", "delete", id)
+		if r.code == 0 {
+			t.Fatalf("exit 0, want the tty's n to abort")
+		}
+		for _, raw := range []string{"\x1b", "\x07", "\u202e"} {
+			if strings.Contains(r.tty, raw) {
+				t.Errorf("tty %q carries %q raw from the record text", r.tty, raw)
+			}
+		}
+		if !strings.Contains(r.tty, "record "+id+" (note)") {
+			t.Errorf("tty %q does not name record %s on its own line", r.tty, id)
+		}
+		if !strings.Contains(r.tty, `\x1b[2K\r\x1b]0;pwned\aharmless-looking note\u202e`) {
+			t.Errorf("tty %q does not show the escaped preview", r.tty)
+		}
+		if strings.Contains(r.tty, strings.Repeat("z", 100)) {
+			t.Errorf("tty preview is not bounded: %q", r.tty)
+		}
+		wantTombstoned(t, dbPath, id, false)
+	})
+
 	t.Run("n on the controlling terminal aborts even with y on stdin", func(t *testing.T) {
 		env, dbPath, id := deleteFixture(t)
 		r := runErase(t, bin, env, strings.NewReader("y\n"), "n\n", "delete", id)

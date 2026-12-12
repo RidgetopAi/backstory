@@ -4,7 +4,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/RidgetopAi/backstory/internal/store"
 )
@@ -58,8 +61,7 @@ func runDelete(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 1
 	}
 	if ask != nil {
-		firstLine, _, _ := strings.Cut(rec.Text, "\n")
-		if !ask.yesNo(fmt.Sprintf("%s: %s\ndelete? [y/N] ", rec.Kind, firstLine)) {
+		if !ask.yesNo(deletePrompt(rec)) {
 			_, _ = fmt.Fprintln(stdout, "aborted")
 			return 1
 		}
@@ -72,6 +74,54 @@ func runDelete(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	_, _ = fmt.Fprintln(stdout, "tombstoned", id)
 	printAlsoForgotten(st, stdout, stderr)
 	return 0
+}
+
+// deletePreviewRunes bounds how much of a record's first line the delete
+// confirmation shows.
+const deletePreviewRunes = 80
+
+// deletePrompt is the question `backstory delete` asks before tombstoning
+// rec. The record's text is agent-writable, and inside an agent session the
+// question goes to the human's controlling terminal, so the text must not be
+// able to drive that terminal: the record ID is printed on its own line from
+// the store's row, and the preview is the first line only, every control or
+// format rune escaped (terminalSafe), cut to deletePreviewRunes.
+func deletePrompt(rec store.Record) string {
+	firstLine, _, _ := strings.Cut(rec.Text, "\n")
+	return fmt.Sprintf("record %s (%s)\n  %s\ndelete? [y/N] ",
+		terminalSafe(rec.ID, -1), terminalSafe(string(rec.Kind), -1), terminalSafe(firstLine, deletePreviewRunes))
+}
+
+// terminalSafe returns s with every rune a terminal could act on written
+// as a Go escape instead: C0 and C1 controls and DEL (unicode.IsControl),
+// format characters such as bidi overrides and zero-width marks
+// (unicode.Cf), the line and paragraph separators, and bytes that are not
+// valid UTF-8. limit > 0 keeps only the first limit runes of s and marks the
+// cut with "…".
+func terminalSafe(s string, limit int) string {
+	var b strings.Builder
+	n := 0
+	for i, r := range s {
+		if limit > 0 && n == limit {
+			b.WriteString("…")
+			break
+		}
+		n++
+		switch {
+		case r == utf8.RuneError:
+			if _, size := utf8.DecodeRuneInString(s[i:]); size == 1 {
+				_, _ = fmt.Fprintf(&b, "\\x%02x", s[i])
+			} else {
+				b.WriteRune(r) // a literal U+FFFD in the text
+			}
+		case unicode.IsControl(r) || unicode.Is(unicode.Cf, r) || r == '\u2028' || r == '\u2029':
+			q := strconv.QuoteRune(r) // '\x1b', '\u202e', …: never printable for these
+			b.WriteString(q[1 : len(q)-1])
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 // parseDeleteArgs parses `delete <id> [--yes]`. The standard library's
