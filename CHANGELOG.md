@@ -5,11 +5,17 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 are [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`).
 
 v1.0.0 was cut on 2026-10-06 (decision `2deb6c91`, superseding `262cf929`), v1.1.0 on 2026-10-19,
-v1.2.0 on 2026-10-31, v1.3.0 on 2026-11-08, v1.3.1 on 2026-11-09, v1.3.2 on 2026-11-11, v1.3.3 on 2026-11-23, v1.3.4 on 2026-11-24, v1.3.5 and v1.3.6 on 2026-11-25 and v1.3.7 on 2026-11-27 on the same terms. The measurement on a machine that is not
+v1.2.0 on 2026-10-31, v1.3.0 on 2026-11-08, v1.3.1 on 2026-11-09, v1.3.2 on 2026-11-11, v1.3.3 on 2026-11-23, v1.3.4 on 2026-11-24, v1.3.5 and v1.3.6 on 2026-11-25, v1.3.7 on 2026-11-27 and v1.3.8 on 2026-12-11 on the same terms. The measurement on a machine that is not
 Brian's now gates the AUR push and the marketplace submission rather than the tag.
 See `RELEASING.md` for the release flow and its approval gates.
 
 ## [Unreleased]
+
+## [1.3.8] - 2026-12-11
+
+### Security
+
+- `backstory delete` no longer prints a record's text raw in its confirmation. The y/N question showed the first line of the record as stored, and an agent can write that text, so a note holding terminal escape sequences could clear the line, retitle the window or reorder what you read just as you were asked to confirm. The question now names the record ID on a line of its own (`record <id> (note)`), then shows the first line of text with control characters, invisible formatting characters such as bidi overrides and zero-width marks, and line separators written as escapes (`\x1b`, `\u202e`), cut to 80 characters. `purge` and `restore` show no record text and are unchanged.
 
 ## [1.3.7] - 2026-11-27
 
