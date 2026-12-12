@@ -46,9 +46,9 @@ see [SECURITY.md](SECURITY.md).
 
 ### Prerequisites
 
-[Omarchy](https://omarchy.org), plus `git`, `make` and Go 1.27 or newer (the version in
+[Omarchy](https://omarchy.org), plus `git`, `make` and Go 1.27.5 or newer (the version in
 `go.mod`). Omarchy has `git` and `make` already, but not a new enough Go. One command fixes
-that (mise ships with Omarchy): `mise use -g go@1.27`.
+that (mise ships with Omarchy): `mise use -g go@1.27.5`.
 
 `make install` checks Go first and stops before building if it's missing or too old.
 
