@@ -5,11 +5,17 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 are [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`).
 
 v1.0.0 was cut on 2026-10-06 (decision `2deb6c91`, superseding `262cf929`), v1.1.0 on 2026-10-19,
-v1.2.0 on 2026-10-31, v1.3.0 on 2026-11-08, v1.3.1 on 2026-11-09, v1.3.2 on 2026-11-11, v1.3.3 on 2026-11-23, v1.3.4 on 2026-11-24, v1.3.5 and v1.3.6 on 2026-11-25, v1.3.7 on 2026-11-27 and v1.3.8 on 2026-12-11 on the same terms. The measurement on a machine that is not
+v1.2.0 on 2026-10-31, v1.3.0 on 2026-11-08, v1.3.1 on 2026-11-09, v1.3.2 on 2026-11-11, v1.3.3 on 2026-11-23, v1.3.4 on 2026-11-24, v1.3.5 and v1.3.6 on 2026-11-25, v1.3.7 on 2026-11-27, v1.3.8 and v1.3.9 on 2026-12-11 on the same terms. The measurement on a machine that is not
 Brian's now gates the AUR push and the marketplace submission rather than the tag.
 See `RELEASING.md` for the release flow and its approval gates.
 
 ## [Unreleased]
+
+## [1.3.9] - 2026-12-11
+
+### Security
+
+- Built with Go 1.27.5, which fixes GO-2026-7038 (CVE-2026-97050) in Go's `encoding/json`: a malicious JSON input could make decoding build a large number of error values and use CPU and memory out of proportion to its size. Backstory decodes JSON from agent hooks, from a paired computer's sync connection and from stored tool results. The v1.3.7 and v1.3.8 release binaries were built with Go 1.27.4. `go.mod` now requires Go 1.27.5, so building from source needs it too (`mise use -g go@1.27.5`). No Backstory code changed.
 
 ## [1.3.8] - 2026-12-11
 
