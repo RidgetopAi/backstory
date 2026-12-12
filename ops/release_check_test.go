@@ -31,6 +31,7 @@ var measuredTarballSHA = map[string]string{
 	"1.3.5": "66172774968f26778a7961505fb6dfafa1d9eb51dcd867bd871a895a636c760e",
 	"1.3.6": "f0be206d8e99b5eaeb439773f4d4ce3c03341fd4a8d3fc4d87401a4f2bf23473",
 	"1.3.7": "0b2d05d2c5644d69f965810c181e0dd374b268d8e58d22ff6a26d8a2fe32bba7",
+	"1.3.8": "8be546d61c225f0df99523848a1b90a08271ce98d762b9a4c6ce469812fa124f",
 }
 
 // runReleaseCheck copies the real Makefile and ops/release-check.sh into a

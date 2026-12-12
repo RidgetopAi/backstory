@@ -8,7 +8,7 @@
 # RELEASING.md). `make release-check` only validates this file locally; it
 # builds nothing and publishes nothing.
 pkgname=backstory
-pkgver=1.3.7
+pkgver=1.3.8
 pkgrel=1
 pkgdesc="OS memory daemon for Omarchy: systemd --user service, SQLite/FTS5 store, unix socket + MCP stdio shim"
 arch=('x86_64')
@@ -18,7 +18,7 @@ depends=('glibc')
 makedepends=('go')
 install=backstory.install
 source=("$pkgname-$pkgver.tar.gz::https://github.com/RidgetopAi/backstory/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('0b2d05d2c5644d69f965810c181e0dd374b268d8e58d22ff6a26d8a2fe32bba7')
+sha256sums=('8be546d61c225f0df99523848a1b90a08271ce98d762b9a4c6ce469812fa124f')
 
 build() {
 	cd "$pkgname-$pkgver"
